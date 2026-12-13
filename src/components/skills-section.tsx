@@ -50,7 +50,7 @@ const skillCategories = [
       { name: "Tailwind CSS", years: "5+ years", level: "Expert" as const },
       { name: "SASS/SCSS", years: "5+ years", level: "Expert" as const },
       { name: "CSS3/Responsive", years: "5+ years", level: "Expert" as const },
-      { name: "shadcn/ui", years: "5+ years", level: "Expert" as const },
+      { name: "shadcn/ui", years: "2+ years", level: "Expert" as const },
     ],
     color: "from-green-500 to-teal-300",
   },

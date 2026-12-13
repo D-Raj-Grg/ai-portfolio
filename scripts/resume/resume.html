@@ -44,7 +44,7 @@
 </header>
 
 <h2>Professional Summary</h2>
-<p>Software engineer with 6+ years building high-performance SaaS, WordPress and mobile products. Currently lead developer of MultiStepForms at AI Publish, owning architecture, build, testing and releases. Previously led frontend at Brainstorm Force on products serving 7M+ users (Astra, OttoKit, SureCart). Shipped three App Store apps (SwiftUI and Flutter) and multi-tenant Supabase platforms with row-level security. Comfortable across React/Next.js, PHP, Postgres, Solidity and AI integrations (OpenAI, Claude).</p>
+<p>Software engineer with 6+ years building high-performance SaaS, WordPress and mobile products. Currently lead developer of MultiStepForms at AI Publish, owning architecture, build, testing and releases. Previously led frontend at Brainstorm Force on products serving 7M+ users (Astra, OttoKit, SureCart). Shipped four App Store apps (SwiftUI and Flutter) and multi-tenant Supabase platforms with row-level security. Comfortable across React/Next.js, PHP, Postgres, Solidity and AI integrations (OpenAI, Claude).</p>
 
 <h2>Technical Skills</h2>
 <div class="skills">
@@ -107,13 +107,17 @@
 
 <h2>Featured Projects</h2>
 
-<div class="proj"><b>Gym Tross</b> &mdash; Flutter gym-management app &bull; <a href="https://apps.apple.com/in/app/gym-tross/id6810993707">App Store</a><br/>
-One Flutter binary for gym staff (member registration, QR check-in, payments, renewals, visitor log, branch switching) and members (own membership status). Runs directly on the shared Supabase project with RLS as the tenant boundary, integer-paisa money, append-only financial history and Postgres RPCs.<br/>
+<div class="proj"><b>Gym Tross</b> &mdash; Flutter gym front-desk app &bull; <a href="https://apps.apple.com/in/app/gym-tross/id6810993707">App Store</a><br/>
+Front-desk app for gym staff: member registration, QR check-in, payments, renewals, visitor log and branch switching. Runs directly on the shared Supabase project with RLS as the tenant boundary, integer-paisa money, append-only financial history and Postgres RPCs.<br/>
 <span class="tech">Tech: Flutter, Riverpod, Freezed, go_router, Supabase, Firebase Messaging</span></div>
 
+<div class="proj"><b>LOG Fitness Nepal</b> &mdash; Flutter members' app &bull; <a href="https://apps.apple.com/in/app/log-fitness-nepal/id6832487768">App Store</a><br/>
+Member side of the same platform, in English and Nepali: PIN sign-in, days left, renewal requests, attendance calendar, door QR check-in, and guest booking without an account. Covered by 500+ tests.<br/>
+<span class="tech">Tech: Flutter, Riverpod, Freezed, go_router, Supabase Edge Functions</span></div>
+
 <div class="proj"><b>Lord of Gyms</b> &mdash; Multi-branch gym management SaaS &bull; <a href="https://app.lordofgyms.com/">app.lordofgyms.com</a><br/>
-Staff console for cash-heavy gym chains in Nepal and South Asia: members, memberships, payments, attendance, classes, invoices, visitor log, HQ dashboard and CSV reports. Server Actions validated by zod, RLS keyed on JWT claims, audit log on every mutation, SMS/Viber reminders sent from Postgres via pg_net and pg_cron.<br/>
-<span class="tech">Tech: Next.js 16, React 19, Supabase Postgres, shadcn/ui, TanStack Table, recharts</span></div>
+Staff console for cash-heavy gym chains in Nepal and South Asia: members, memberships, payments, attendance, classes, invoices, visitor log, HQ dashboard and CSV reports. Server Actions validated by zod, RLS keyed on JWT claims, audit log on every mutation, SMS/Viber reminders sent from Postgres via pg_net and pg_cron. Wrote the ESP32/ESP8266 firmware for its RFID door readers, which keep working offline.<br/>
+<span class="tech">Tech: Next.js 16, React 19, Supabase Postgres, shadcn/ui, recharts, ESP32/ESP8266 (Arduino C++)</span></div>
 
 <div class="proj"><b>GymTrack Pro</b> &mdash; Native iOS workout tracker &bull; <a href="https://apps.apple.com/us/app/gym-track-pro-lifter-log/id6762596384">App Store</a><br/>
 SwiftUI and SwiftData app with companion Apple Watch app, home screen widgets, Live Activities, HealthKit, CloudKit sync, Siri and App Intents. Structured splits, set/rep/RPE logging, 1RM estimation, Swift Charts progress, streaks and CSV export.<br/>

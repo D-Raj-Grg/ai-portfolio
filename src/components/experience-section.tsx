@@ -10,10 +10,10 @@ const experiences = [
     company: "AI Publish",
     position: "Senior Software Engineer",
     location: "Remote",
-    period: "Jan 2026 - Present",
+    period: "Jan 2026 - Dec 2026",
     type: "Lead Developer",
     description:
-      "Lead developer of MultiStepForms, a WordPress form and conversational-flow plugin. I own the full cycle: architecture, build, testing, releases and tester support.",
+      "Lead developer of MultiStepForms, a WordPress form and conversational-flow plugin. Owned the full cycle: architecture, build, testing, releases and tester support.",
     achievements: [
       "Designed and shipped Multi-Step Form mode alongside the conversational builder: step validation, branching, review step, save and resume, popup mode, and Stripe/PayPal payment steps. Delivered with 483 passing tests plus 12 ready-made templates",
       "Built Google Sheets integration without Google's CASA security review, using Apps Script Web App and Service Account modes, plus a self-hosted \"Connect with Google\" OAuth option",

@@ -1,430 +1,683 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { ExternalLink, Zap, ShoppingCart, Target, Palette, Sparkles, MessageSquare, Shield, Languages, ChefHat, BookOpen, Video, Coins, Building2, Dumbbell, UtensilsCrossed, Smartphone, Ticket, QrCode, LayoutDashboard, MessagesSquare, ListChecks, Shirt, Flame } from "lucide-react";
-import { BentoGrid, BentoCard } from "./magicui/bento-grid";
+import { useMemo, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  ArrowUpRight,
+  ExternalLink,
+  Github,
+  Layers,
+  Smartphone,
+  Watch,
+} from "lucide-react";
+import {
+  CATEGORY_LABELS,
+  CATEGORY_TABS,
+  getProjectById,
+  projects,
+  type FilterTab,
+  type Project,
+  type ProjectLink,
+} from "@/data/projects";
 import { GradientText } from "./magicui/animated-text";
+import { DevicePreview } from "./project-visual";
+import { ProjectModal } from "./project-modal";
 import { Badge } from "./ui/badge";
-import { ComponentType } from "react";
-import { LucideProps } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-interface Project {
-  title: string;
-  description: string;
-  longDescription: string;
-  icon: ComponentType<LucideProps>;
-  link: string;
-  tags: string[];
-  color: string;
-  gradient: string;
-  badge?: string;
+function SmallLinkIcon({ kind }: { kind: ProjectLink["kind"] }) {
+  if (kind === "github") return <Github className="h-3.5 w-3.5" />;
+  if (kind === "appstore") return <Smartphone className="h-3.5 w-3.5" />;
+  return <ExternalLink className="h-3.5 w-3.5" />;
 }
 
-const projects: Project[] = [
-  {
-    title: "OttoKit",
-    description: "No-code AI automation platform",
-    longDescription:
-      "Formerly SureTriggers - Build intelligent automation workflows with AI-powered triggers and actions. Features an interactive canvas builder powered by ReactFlow v12, enabling teams to create complex workflows without code.",
-    icon: Zap,
-    link: "https://ottokit.com",
-    tags: ["AI Automation", "React", "No-Code", "SaaS"],
-    color: "#d2f059",
-    gradient: "from-lime-400/20 to-green-600/20",
-  },
-  {
-    title: "MultiStepForms",
-    description: "Multi-step form builder for WordPress with payments and Google Sheets sync",
-    longDescription:
-      "The plugin I lead at AI Publish. Multi-Step Form mode with step validation, branching, review step, save and resume, popup mode, and Stripe/PayPal payment steps, plus 12 ready-made templates and 7 new input blocks. Google Sheets integration without Google's CASA review via Apps Script and Service Account modes, and a self-hosted Connect-with-Google OAuth flow. reCAPTCHA v3 and honeypot spam protection, retention controls, AI blocks for OpenAI, Claude and Mistral, and cache-aware publishing for WP Rocket, LiteSpeed and Cloudflare. Front-end bundle cut from ~117 KB to ~26 KB gzipped; 483 passing tests across v2.1 to v2.4.",
-    icon: ListChecks,
-    link: "https://multistepforms.com/",
-    tags: ["WordPress", "PHP", "React", "Stripe/PayPal", "Google Sheets"],
-    color: "#f97316",
-    gradient: "from-lime-400/20 to-emerald-500/20",
-    badge: "Current role",
-  },
-  {
-    title: "Formgic",
-    description: "Conversational and chat-style form plugin for WordPress",
-    longDescription:
-      "Premium React-powered WordPress plugin for chat-style conversational forms. A visual no-code flow builder lets you wire up nodes, media bubbles and 20+ input fields (names, emails, phone, dates, file uploads, ratings, signatures) with a live preview. Smart logic and dynamic branching guide each visitor down a personalised path, with conditional steps and lead capture built in. Developed at AI Publish alongside MultiStepForms, sharing the conversational engine, spam protection and AI blocks.",
-    icon: MessagesSquare,
-    link: "https://formgic.com/",
-    tags: ["WordPress", "React", "Flow Builder", "Conversational UI"],
-    color: "#f59e0b",
-    gradient: "from-emerald-400/20 to-lime-300/20",
-    badge: "Live",
-  },
-  {
-    title: "Lord of Gyms",
-    description: "Multi-branch gym management SaaS for cash-heavy fitness chains",
-    longDescription:
-      "Staff console for gym chains across Nepal and South Asia, where billing means recording and chasing cash payments rather than charging cards. Covers members, append-only memberships and payments, per-visit check-in and in-gym counts, class timetables with bookings and waitlists, invoices with frozen money columns, walk-in visitor log, and an HQ dashboard with branch drill-down and CSV export. Next.js 16 App Router with Server Actions validated by zod, Supabase Postgres with row-level security keyed on JWT claims as the tenant boundary, integer-paisa money, audit log on every mutation, and SMS/Viber reminders sent from Postgres via pg_net and pg_cron with gateway credentials in Vault. It also drives the gym door: ESP32 and ESP8266 readers I wrote the firmware for check RFID cards against the same database, and keep working from a cached list when the internet drops. Gym Tross is the staff app, LOG Fitness Nepal the members' app.",
-    icon: LayoutDashboard,
-    link: "https://app.lordofgyms.com/",
-    tags: ["Next.js 16", "Supabase", "RLS", "ESP32", "SaaS"],
-    color: "#8B9096",
-    gradient: "from-emerald-600/20 to-emerald-300/20",
-    badge: "Live",
-  },
-  {
-    title: "LOG Fitness Nepal",
-    description: "Members' app for a gym in Hetauda, published on the App Store",
-    longDescription:
-      "The member side of the Lord of Gyms platform, on the same Supabase project as the staff console and Gym Tross. Members sign in with their card number or phone and a six-digit PIN, see days left and their plan, request a renewal, check their attendance calendar, and scan the QR on the door screen to check in. Guests can browse plans and prices and book a visit without an account. English and Nepali, light and dark themes. Members never get direct write access to the database: every change goes through a Postgres RPC or Edge Function, and more than 500 tests cover the app.",
-    icon: Smartphone,
-    link: "https://apps.apple.com/in/app/log-fitness-nepal/id6832487768",
-    tags: ["Flutter", "Supabase", "Riverpod", "Bilingual", "App Store"],
-    color: "#8B9096",
-    gradient: "from-emerald-500/20 to-teal-500/20",
-    badge: "Live on App Store",
-  },
-  {
-    title: "Gym Tross",
-    description: "Flutter front-desk app for gym staff, published on the App Store",
-    longDescription:
-      "Mobile companion to the Lord of Gyms console, built for cash-heavy gym chains in Nepal and South Asia. Staff register members, sell plans, scan QR check-ins, record payments and renewals, log walk-in visitors and switch branches from the phone at the counter. Members have their own app, LOG Fitness Nepal. Runs directly against the shared Supabase project with row-level security as the tenant boundary, money stored as integer paisa, append-only financial history, and multi-table writes routed through Postgres RPCs. Riverpod, Freezed and go_router on the client, Firebase push notifications, and deep links for invite and recovery flows. Source on GitHub: D-Raj-Grg/logfitness_flutter.",
-    icon: QrCode,
-    link: "https://apps.apple.com/in/app/gym-tross/id6810993707",
-    tags: ["Flutter", "Supabase", "RLS", "Riverpod", "App Store"],
-    color: "#8B9096",
-    gradient: "from-emerald-500/20 to-lime-400/20",
-    badge: "Live on App Store",
-  },
-  {
-    title: "GymTrack Pro",
-    description: "Native iOS Workout Tracker, Published on App Store",
-    longDescription:
-      "Shipped iOS app built end-to-end with SwiftUI and SwiftData, featuring a companion Apple Watch app, home screen widgets, and Live Activities on the Dynamic Island. Deeply integrated with HealthKit, CloudKit sync, Siri & App Intents, and Spotlight. Includes structured splits (PPL, Upper/Lower, Bro, Full Body, Arnold), smart set/rep/RPE logging, 1RM estimation (Epley), progress charts via Swift Charts, calendar heatmap, streaks, and CSV export. Source on GitHub: D-Raj-Grg/gymtrackpromax.",
-    icon: Dumbbell,
-    link: "https://apps.apple.com/us/app/gym-track-pro-lifter-log/id6762596384",
-    tags: ["SwiftUI", "SwiftData", "watchOS", "HealthKit", "App Store"],
-    color: "#fb923c",
-    gradient: "from-green-500/20 to-emerald-500/20",
-    badge: "Live on App Store",
-  },
-  {
-    title: "ExtraHelper",
-    description: "Multi-tenant restaurant management SaaS",
-    longDescription:
-      "One system to run a restaurant end to end, replacing the usual stack of separate POS, KOT, kitchen-screen, inventory and reservation tools. Next.js App Router web app covering admin console, cashier POS, kitchen display and super-admin, built on Supabase Postgres where RLS keyed on the JWT tenant is the isolation boundary rather than app-level checks. Realtime drives KDS tickets, table states and 86'd items; Edge Functions handle payments, print jobs and scheduled reports. Cashier and waiter flows are offline-first with idempotency keys, currency/tax/receipts are per-tenant config rather than hardcoded, and every void, discount and refund is audited.",
-    icon: UtensilsCrossed,
-    link: "https://extra-helper.vercel.app/",
-    tags: ["Next.js 16", "Supabase", "RLS", "Realtime", "SaaS"],
-    color: "#3ecf8e",
-    gradient: "from-emerald-500/20 to-teal-500/20",
-    badge: "Live",
-  },
-  {
-    title: "ExtraHelper Mobile",
-    description: "Flutter staff app for the ExtraHelper platform, published on the App Store",
-    longDescription:
-      "Native iOS and Android staff client for ExtraHelper — waiter ordering, POS, kitchen display, inventory and owner dashboard — running against the same Supabase project as the web app. Riverpod for state, Drift/SQLite for the local cache and outbox that keeps service running through a dead connection, go_router for navigation, plus QR scanning and Bluetooth thermal printing. Business logic stays in Postgres and is called by both clients, so the till total can never drift from the kitchen ticket; permissions are fetched from the server rather than inferred from a role string, and queued writes carry idempotency keys minted at enqueue. Source on GitHub: D-Raj-Grg/ExtraHelper_App.",
-    icon: Smartphone,
-    link: "https://apps.apple.com/us/app/extra-helper/id6801365095",
-    tags: ["Flutter", "Dart", "Riverpod", "Drift", "App Store"],
-    color: "#54c5f8",
-    gradient: "from-teal-500/20 to-emerald-400/20",
-    badge: "Live on App Store",
-  },
-  {
-    title: "Sigmize",
-    description: "AI-powered A/B testing & optimization",
-    longDescription:
-      "Intelligent experimentation platform that uses machine learning to identify winning variations faster. Run AI-assisted experiments with automated statistical analysis and predictive insights for data-driven optimization.",
-    icon: Target,
-    link: "https://sigmize.com",
-    tags: ["AI Testing", "ML Analytics", "Optimization"],
-    color: "#005f5a",
-    gradient: "from-emerald-600/20 to-emerald-300/20",
-  },
-  {
-    title: "SureCart",
-    description: "Modern checkout built with AI insights",
-    longDescription:
-      "Next-generation e-commerce platform built with Next.js 14. Leverages AI-driven analytics and smart payment optimization to deliver lightning-fast checkout experiences with intelligent cart abandonment recovery.",
-    icon: ShoppingCart,
-    link: "https://surecart.com",
-    tags: ["Next.js", "AI Commerce", "Payments"],
-    color: "#00824c",
-    gradient: "from-emerald-500/20 to-green-600/20",
-  },
-  {
-    title: "Astra Theme",
-    description: "The world's most popular WordPress theme",
-    longDescription:
-      "Fast, lightweight & customizable WordPress theme trusted by 7M+ websites worldwide. Engineered with performance-first architecture, intelligent design systems, and seamless page builder integration for limitless customization.",
-    icon: Palette,
-    link: "https://wpastra.com",
-    tags: ["WordPress", "Performance", "7M+ Active"],
-    color: "#7143e3",
-    gradient: "from-green-500/20 to-lime-500/20",
-  },
-  {
-    title: "ChefMate",
-    description: "AI Recipe Generator",
-    longDescription:
-      "Turn ingredients into delicious meals. An AI kitchen companion that generates personalized recipes from available ingredients, reducing food waste and making cooking accessible. Includes dietary customization, instant recipe generation, and PWA support for mobile access.",
-    icon: ChefHat,
-    link: "https://ai-recipe-generator-raj.vercel.app/",
-    tags: ["AI/ML", "Next.js", "PWA", "Recipe Gen"],
-    color: "#f97316",
-    gradient: "from-green-500/20 to-teal-500/20",
-  },
-  {
-    title: "NGLFS",
-    description: "Anonymous Feedback, Zero Signup",
-    longDescription:
-      "Anonymous messaging platform that lets you receive honest feedback from friends without requiring them to sign up. Features a beautiful inbox interface with analytics dashboard, encrypted data storage, and hashed IP addresses for maximum privacy. 100% anonymous, ad-free experience with instant setup.",
-    icon: Shield,
-    link: "https://nglfs.vercel.app/",
-    tags: ["Next.js", "Anonymous", "Privacy", "Analytics"],
-    color: "#3b82f6",
-    gradient: "from-emerald-500/20 to-green-700/20",
-  },
-  {
-    title: "Study Buddy",
-    description: "AI-Powered Study Companion",
-    longDescription:
-      "Study smarter, not harder. Transform educational content into interactive learning tools with AI-generated quizzes, smart flashcards with spaced repetition, and concept explanations with visual breakdowns and analogies for better understanding.",
-    icon: BookOpen,
-    link: "https://ai-study-buddy-raj.vercel.app/",
-    tags: ["AI/ML", "Next.js", "TypeScript", "Education"],
-    color: "#a855f7",
-    gradient: "from-green-500/20 to-teal-300/20",
-  },
-  {
-    title: "StakeDApp",
-    description: "ERC-20 Token Staking Platform",
-    longDescription:
-      "Full-stack DeFi staking application where users stake STK tokens and earn RWD rewards per second using a gas-efficient Synthetix-style reward distribution pattern. Features three Solidity smart contracts (StakingToken, RewardToken, StakingPool) with ReentrancyGuard protection, deployed on Sepolia. Polished glass-card UI with real-time reward accrual, toast notifications with block explorer links, and responsive design.",
-    icon: Coins,
-    link: "https://staking-dapp-stk.vercel.app/",
-    tags: ["Solidity", "Hardhat", "Wagmi v2", "Next.js 14"],
-    color: "#38bdf8",
-    gradient: "from-lime-400/20 to-green-700/20",
-  },
-  {
-    title: "AI Chatbot Platform",
-    description: "Next-Gen Conversational AI Experience",
-    longDescription:
-      "Advanced AI chatbot powered by OpenAI GPT-4o with real-time web search, multi-file handling (images, documents), and transparent reasoning display. Features beautiful responsive UI with dark/light themes, source citations, and seamless interactions. Built with Next.js 16, React 19, and shadcn/ui.",
-    icon: MessageSquare,
-    link: "https://raj-ai-chatbot.vercel.app/",
-    tags: ["GPT-4o", "Web Search", "Next.js 16", "React 19"],
-    color: "#10a37f",
-    gradient: "from-emerald-500/20 to-emerald-300/20",
-  },
-  {
-    title: "PropChain",
-    description: "NFT Property Marketplace with Escrow & Yield",
-    longDescription:
-      "Decentralized property marketplace where users mint ERC-721 property NFTs, list them for sale, make escrow-backed offers, and earn passive PROP token yield. Four Solidity contracts (PropToken, PropertyNFT, PropertyMarketplace, PropertyYield) with 5% fee system, batch yield claiming, and full reentrancy protection. Deployed on Sepolia with 48 passing tests.",
-    icon: Building2,
-    link: "https://propchain-marketplace.vercel.app/",
-    tags: ["Solidity", "OpenZeppelin", "Wagmi v2", "Next.js 14"],
-    color: "#a855f7",
-    gradient: "from-green-500/20 to-emerald-300/20",
-  },
-  {
-    title: "Redeemic",
-    description: "Turns AppSumo codes into Lemon Squeezy licenses",
-    longDescription:
-      "WordPress plugin bridging an impedance mismatch: AppSumo hands buyers redemption codes, and Lemon Squeezy has no endpoint that mints a license key directly. Redeemic validates a code, mints a single-use 100% discount locked to one variant, and returns a $0 checkout that asks for no card — LS issues the key when that checkout completes, and a webhook writes the order and key back onto the code row. Only code hashes are stored, so a stolen database is worthless; rows are claimed inside the UPDATE's WHERE clause so two simultaneous submits cannot both win. Ships a React admin SPA with batch generation and CSV export, per-code history, a failures-only activity feed, low-stock alerts, webhook health, and a daily sweep that recovers dropped deliveries.",
-    icon: Ticket,
-    link: "https://github.com/D-Raj-Grg/Redeemic",
-    tags: ["WordPress", "PHP 8", "React", "Lemon Squeezy"],
-    color: "#21759b",
-    gradient: "from-green-600/20 to-emerald-400/20",
-    badge: "v1.0.0",
-  },
-  {
-    title: "LOG Fitness",
-    description: "Brand and marketing site for Lord of Gyms & Fitness, Hetauda (lordofgyms.com)",
-    longDescription:
-      "Landing site for LOG, a premium gym and athletic streetwear brand at Kapur Complex, Hetauda, Nepal. Presents the brand identity and SVG-drawn monogram, the merchandise range, class offerings (strength, cardio, Zumba, dance) and supplements, and hosts the downloadable brand book and pitch deck. Built on a strict two-colour palette (Tar Road and Elegant Grey) with Next.js 16, Tailwind CSS v4, shadcn/ui and Magic UI animations. Tagline: Train hard. Wear it louder.",
-    icon: Shirt,
-    link: "https://lordofgyms.com/",
-    tags: ["Next.js 16", "Tailwind v4", "Magic UI", "Branding"],
-    color: "#8B9096",
-    gradient: "from-slate-500/20 to-emerald-500/20",
-    badge: "Live",
-  },
-  {
-    title: "The Sekuwa Station",
-    description: "Restaurant website for a Nepali sekuwa grill in Hetauda",
-    longDescription:
-      "Marketing site for The Sekuwa Station, a sekuwa (chargrilled skewered meat) restaurant near Omax Cinema at Buddha Chowk, Hetauda, Nepal's best-known street-food hub. Presents the brand, menu highlights and location so highway travellers and locals can find the grill before they arrive. Next.js 16 App Router with React 19 and Tailwind CSS v4, deployed on Vercel.",
-    icon: Flame,
-    link: "https://sekuwastation.com/",
-    tags: ["Next.js 16", "React 19", "Tailwind v4", "Vercel"],
-    color: "#ef4444",
-    gradient: "from-green-500/20 to-lime-500/20",
-    badge: "Live",
-  },
-  {
-    title: "LinguaChat",
-    description: "AI-Powered Language Learning",
-    longDescription:
-      "Master any language through conversation. An AI companion that enables users to practice real dialogue in 5+ languages, receive instant grammar corrections, and build confidence with adaptive difficulty scaling. Features scenario-based practice and comprehensive progress tracking.",
-    icon: Languages,
-    link: "https://ai-language-learning-raj.vercel.app/",
-    tags: ["OpenAI", "Next.js", "TypeScript", "5+ Languages"],
-    color: "#3b82f6",
-    gradient: "from-emerald-500/20 to-lime-300/20",
-  },
-  {
-    title: "PDF Q&A AI SaaS",
-    description: "Your PDF Documents, Now Interactive",
-    longDescription:
-      "Upload any PDF and ask questions in natural language. Powered by Claude AI for intelligent, contextual understanding. Get instant, accurate answers with source citations in under 5 seconds. Perfect for research, studying, and professional document analysis with 100% private & secure processing.",
-    icon: Sparkles,
-    link: "https://pdf-qna-ai-saas.vercel.app/",
-    tags: ["Claude AI", "Next.js", "RAG", "10MB Max"],
-    color: "#8b5cf6",
-    gradient: "from-green-600/20 to-teal-400/20",
-  },
-  {
-    title: "ReatorAI",
-    description: "AI-Powered Content Creation Platform",
-    longDescription:
-      "Streamline your content creation workflow with AI. ReatorAI transforms viral video research from 60 minutes to 10 minutes. Features outlier detection for 2x+ better performing videos, channel watchlist organization, and AI-powered script generation using 9 hook formats and 7 storytelling frameworks. Perfect for YouTube Shorts, TikTok, and Instagram Reels creators.",
-    icon: Video,
-    link: "https://reatorai.vercel.app/",
-    tags: ["AI", "Next.js", "Content Creation", "Video Analytics"],
-    color: "#f59e0b",
-    gradient: "from-emerald-500/20 to-green-500/20",
-    badge: "On-going",
-  },
-];
+function getTabCount(tab: FilterTab): number {
+  if (tab === "all") return projects.length;
+  if (tab === "featured") return projects.filter((p) => p.featured).length;
+  return projects.filter((p) => p.category === tab).length;
+}
+
+/* ── Flagship Ecosystem Showcase ────────────────────────────────────── */
+
+function LordOfGymsEcosystem({
+  onSelect,
+}: {
+  onSelect: (project: Project) => void;
+}) {
+  const web = getProjectById("lord-of-gyms")!;
+  const staff = getProjectById("gym-tross")!;
+  const member = getProjectById("log-fitness-nepal")!;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5 }}
+      className="relative overflow-hidden rounded-2xl border border-border bg-card/85 p-5 shadow-sm backdrop-blur-sm sm:p-8"
+    >
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.06] via-transparent to-teal-500/[0.06]" />
+
+      <div className="relative z-10 grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+        {/* Copy */}
+        <div className="lg:col-span-5">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className="border-primary/30 bg-primary/10 text-primary"
+            >
+              <Layers className="mr-1 h-3 w-3" />
+              Platform Ecosystem · 3 Apps
+            </Badge>
+            <Badge variant="secondary" className="text-xs">
+              Live · App Store
+            </Badge>
+          </div>
+
+          <h3 className="mb-2 text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
+            Lord of Gyms
+          </h3>
+          <p className="mb-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+            One multi-branch gym platform spanning a Next.js 16 staff console,
+            two shipped App Store Flutter apps, and custom ESP32/ESP8266 RFID
+            door-reader firmware — all sharing a single Supabase Postgres backend
+            with JWT-scoped RLS and integer-paisa accounting.
+          </p>
+
+          <div className="mb-5 flex flex-wrap gap-1.5">
+            {["Next.js 16", "Flutter", "Supabase RLS", "ESP32 RFID", "500+ tests"].map(
+              (chip) => (
+                <span
+                  key={chip}
+                  className="rounded-md border border-border bg-background/80 px-2.5 py-1 text-xs font-medium text-foreground/85"
+                >
+                  {chip}
+                </span>
+              )
+            )}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {[
+              { project: web, label: "Web Console" },
+              { project: staff, label: "Gym Tross (Staff)" },
+              { project: member, label: "LOG Fitness (Members)" },
+            ].map(({ project, label }) => (
+              <button
+                key={project.id}
+                type="button"
+                onClick={() => onSelect(project)}
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3.5 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+              >
+                <span>{label}</span>
+                <ArrowUpRight className="h-3.5 w-3.5" />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Multi-device visual */}
+        <div className="lg:col-span-7">
+          <div className="relative flex flex-col items-center gap-4 sm:block sm:pb-8 sm:pt-4">
+            {/* Web console behind */}
+            <button
+              type="button"
+              onClick={() => onSelect(web)}
+              className="group block w-full text-left transition-transform duration-300 hover:-translate-y-1 sm:w-[82%]"
+              aria-label="Inspect Lord of Gyms web console"
+            >
+              <DevicePreview project={web} compact />
+            </button>
+
+            {/* Two mobile apps */}
+            <div className="flex w-full justify-center gap-4 sm:pointer-events-none sm:absolute sm:bottom-0 sm:right-0 sm:w-auto sm:justify-end sm:gap-3">
+              <button
+                type="button"
+                onClick={() => onSelect(staff)}
+                className="pointer-events-auto w-[132px] transition-transform duration-300 hover:-translate-y-2 sm:w-[138px] lg:w-[152px]"
+                aria-label="Inspect Gym Tross staff app"
+              >
+                <DevicePreview project={staff} compact />
+                <span className="mt-1.5 block text-center text-[11px] font-medium text-muted-foreground">
+                  Gym Tross
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onSelect(member)}
+                className="pointer-events-auto w-[132px] transition-transform duration-300 hover:-translate-y-2 sm:-mt-6 sm:w-[138px] lg:w-[152px]"
+                aria-label="Inspect LOG Fitness Nepal member app"
+              >
+                <DevicePreview project={member} compact />
+                <span className="mt-1.5 block text-center text-[11px] font-medium text-muted-foreground">
+                  LOG Fitness Nepal
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function ExtraHelperEcosystem({
+  onSelect,
+}: {
+  onSelect: (project: Project) => void;
+}) {
+  const web = getProjectById("extrahelper")!;
+  const mobile = getProjectById("extrahelper-mobile")!;
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: 0.08 }}
+      className="relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card/85 p-5 shadow-sm backdrop-blur-sm sm:p-6"
+    >
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-emerald-500/[0.05] via-transparent to-sky-500/[0.05]" />
+
+      <div className="relative z-10 flex h-full flex-col">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Badge
+            variant="outline"
+            className="border-primary/30 bg-primary/10 text-primary"
+          >
+            <Layers className="mr-1 h-3 w-3" />
+            Web + Mobile Ecosystem
+          </Badge>
+          <Badge variant="secondary" className="text-xs">
+            Live · App Store
+          </Badge>
+        </div>
+
+        <h3 className="mb-1.5 text-xl font-bold text-foreground sm:text-2xl">
+          ExtraHelper
+        </h3>
+        <p className="mb-5 text-sm leading-relaxed text-muted-foreground">
+          Multi-tenant restaurant POS, KOT, kitchen display &amp; inventory.
+          Web console and offline-first Flutter staff app share one Supabase
+          Postgres core with Drift outbox sync and Bluetooth thermal printing.
+        </p>
+
+        {/* Paired Safari + iPhone Poster */}
+        <div className="relative mb-5 mt-auto flex items-end justify-center gap-3 pb-2 pt-2">
+          <button
+            type="button"
+            onClick={() => onSelect(web)}
+            className="w-[70%] transition-transform duration-300 hover:-translate-y-1"
+            aria-label="Inspect ExtraHelper web platform"
+          >
+            <DevicePreview project={web} compact />
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect(mobile)}
+            className="w-[29%] max-w-[130px] transition-transform duration-300 hover:-translate-y-2"
+            aria-label="Inspect ExtraHelper Mobile app"
+          >
+            <DevicePreview project={mobile} compact />
+          </button>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => onSelect(web)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+          >
+            Web Platform <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelect(mobile)}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+          >
+            Mobile App <ArrowUpRight className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+function GymTrackSpotlight({
+  onSelect,
+}: {
+  onSelect: (project: Project) => void;
+}) {
+  const app = getProjectById("gymtrack-pro")!;
+  const [shotIdx, setShotIdx] = useState(0);
+  const shots = app.screenshots ?? [];
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.5, delay: 0.14 }}
+      className="relative flex flex-col overflow-hidden rounded-2xl border border-border bg-card/85 p-5 shadow-sm backdrop-blur-sm sm:p-6"
+    >
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-orange-500/[0.06] via-transparent to-emerald-500/[0.05]" />
+
+      <div className="relative z-10 grid h-full grid-cols-1 items-center gap-5 sm:grid-cols-12">
+        <div className="flex flex-col sm:col-span-6">
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+            <Badge
+              variant="outline"
+              className="border-orange-500/30 bg-orange-500/10 text-orange-600 dark:text-orange-400"
+            >
+              <Watch className="mr-1 h-3 w-3" />
+              iOS + watchOS
+            </Badge>
+            <Badge variant="secondary" className="text-xs">
+              App Store
+            </Badge>
+          </div>
+
+          <div className="mb-2 flex items-center gap-2.5">
+            {app.iconSrc && (
+              <img
+                src={app.iconSrc}
+                alt=""
+                className="h-9 w-9 rounded-lg border border-border object-cover shadow-sm"
+              />
+            )}
+            <h3 className="text-xl font-bold text-foreground sm:text-2xl">
+              {app.title}
+            </h3>
+          </div>
+
+          <p className="mb-4 text-sm leading-relaxed text-muted-foreground">
+            Native SwiftUI &amp; SwiftData workout tracker with companion Apple
+            Watch app, widgets, Dynamic Island Live Activities, HealthKit &amp;
+            CloudKit sync.
+          </p>
+
+          <div className="mb-4 flex flex-wrap gap-1.5">
+            {["SwiftUI", "watchOS", "HealthKit", "CloudKit"].map((chip) => (
+              <span
+                key={chip}
+                className="rounded-md border border-border bg-background/80 px-2 py-0.5 text-[11px] font-medium text-foreground/85"
+              >
+                {chip}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={() => onSelect(app)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold text-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary"
+            >
+              Explore App <ArrowUpRight className="h-3.5 w-3.5" />
+            </button>
+            <a
+              href={app.primaryUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground"
+            >
+              <Smartphone className="h-3.5 w-3.5" />
+              App Store
+            </a>
+          </div>
+        </div>
+
+        {/* Interactive Phone Screen Switcher */}
+        <div className="flex flex-col items-center sm:col-span-6">
+          <button
+            type="button"
+            onClick={() => onSelect(app)}
+            className="w-[168px] transition-transform duration-300 hover:-translate-y-1 sm:w-[178px]"
+            aria-label="Inspect GymTrack Pro details"
+          >
+            <DevicePreview project={app} screenIndex={shotIdx} compact />
+          </button>
+
+          {shots.length > 1 && (
+            <div className="mt-3 flex items-center gap-1.5">
+              {shots.map((shot, i) => (
+                <button
+                  key={shot.src}
+                  type="button"
+                  onClick={() => setShotIdx(i)}
+                  aria-label={`Show ${shot.caption}`}
+                  className={cn(
+                    "h-1.5 rounded-full transition-all",
+                    i === shotIdx
+                      ? "w-5 bg-orange-500"
+                      : "w-1.5 bg-foreground/20 hover:bg-foreground/40"
+                  )}
+                />
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+/* ── Individual Project Card ────────────────────────────────────────── */
+
+function ProjectCard({
+  project,
+  onSelect,
+}: {
+  project: Project;
+  onSelect: (project: Project) => void;
+}) {
+  const isMobile = project.frame === "iphone";
+  const [shotIdx, setShotIdx] = useState(0);
+  const shots = project.screenshots ?? [];
+
+  return (
+    <motion.article
+      layout
+      initial={{ opacity: 0, y: 14 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.25 }}
+      onClick={() => onSelect(project)}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(project);
+        }
+      }}
+      className="group relative flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border border-border bg-card/85 shadow-sm backdrop-blur-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {/* Visual Preview Area */}
+      <div
+        className={cn(
+          "relative flex items-center justify-center border-b border-border/70 bg-gradient-to-br p-4 sm:p-5",
+          project.gradient,
+          isMobile ? "min-h-[280px] flex-col" : "pt-5 pb-3"
+        )}
+      >
+        {isMobile ? (
+          <>
+            <div className="w-[138px] transition-transform duration-300 group-hover:scale-[1.03]">
+              <DevicePreview project={project} screenIndex={shotIdx} compact />
+            </div>
+            {shots.length > 1 && (
+              <div
+                className="mt-3 flex items-center gap-1.5"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {shots.map((shot, i) => (
+                  <button
+                    key={shot.src}
+                    type="button"
+                    onClick={() => setShotIdx(i)}
+                    aria-label={`Show ${project.title} ${shot.caption}`}
+                    className={cn(
+                      "h-1.5 rounded-full transition-all",
+                      i === shotIdx
+                        ? "w-4 bg-primary"
+                        : "w-1.5 bg-foreground/25 hover:bg-foreground/45"
+                    )}
+                  />
+                ))}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="w-full transition-transform duration-300 group-hover:scale-[1.02]">
+            <DevicePreview project={project} compact />
+          </div>
+        )}
+
+        {/* Top-right status pill */}
+        {project.badge && (
+          <span className="absolute right-3 top-3 rounded-full border border-border/80 bg-background/90 px-2.5 py-0.5 text-[10px] font-semibold text-foreground shadow-sm backdrop-blur">
+            {project.badge}
+          </span>
+        )}
+      </div>
+
+      {/* Content Area */}
+      <div className="flex flex-1 flex-col p-5">
+        <div className="mb-1.5 flex items-center justify-between gap-2">
+          <span className="text-[11px] font-semibold uppercase tracking-wider text-primary">
+            {CATEGORY_LABELS[project.category]}
+          </span>
+        </div>
+
+        <div className="mb-1.5 flex items-center gap-2.5">
+          {project.iconSrc && (
+            <img
+              src={project.iconSrc}
+              alt=""
+              className="h-7 w-7 rounded-lg border border-border object-cover"
+            />
+          )}
+          <h3 className="text-lg font-bold text-foreground transition-colors group-hover:text-primary">
+            {project.title}
+          </h3>
+        </div>
+
+        <p className="mb-3 line-clamp-2 text-sm leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
+
+        {/* Highlight Metrics Strip */}
+        {project.metrics && project.metrics.length > 0 && (
+          <div className="mb-3 flex flex-wrap gap-1.5">
+            {project.metrics.map((metric) => (
+              <span
+                key={metric}
+                className="rounded-md border border-border/80 bg-muted/70 px-2 py-0.5 text-[11px] font-medium text-foreground/90"
+              >
+                {metric}
+              </span>
+            ))}
+          </div>
+        )}
+
+        {/* Tags */}
+        <div className="mb-4 flex flex-wrap gap-1.5">
+          {project.tags.slice(0, 3).map((tag) => (
+            <Badge
+              key={tag}
+              variant="outline"
+              className="border-border/70 bg-transparent text-[10px] text-muted-foreground"
+            >
+              {tag}
+            </Badge>
+          ))}
+        </div>
+
+        {/* Footer Links */}
+        <div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-3">
+          <div
+            className="flex flex-wrap items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {project.links.map((link) => (
+              <a
+                key={link.url}
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-foreground/85 transition-colors hover:text-primary"
+              >
+                <SmallLinkIcon kind={link.kind} />
+                {link.label}
+              </a>
+            ))}
+          </div>
+
+          <span className="inline-flex items-center gap-0.5 text-xs font-medium text-primary opacity-80 transition-opacity group-hover:opacity-100">
+            Details
+            <ArrowUpRight className="h-3.5 w-3.5 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </span>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+/* ── Main Section ───────────────────────────────────────────────────── */
 
 export function ProjectsSection() {
+  const [activeTab, setActiveTab] = useState<FilterTab>("featured");
+  const [selectedProject, setSelectedProject] = useState<Project | null>(null);
+
+  const visibleProjects = useMemo(() => {
+    if (activeTab === "all") return projects;
+    if (activeTab === "featured") return projects.filter((p) => p.featured);
+    return projects.filter((p) => p.category === activeTab);
+  }, [activeTab]);
+
   return (
-    <section id="projects" className="py-20 relative">
+    <section id="projects" className="relative py-20">
       <div className="container mx-auto px-4">
         {/* Section Header */}
         <motion.div
-          className="text-center mb-16"
+          className="mb-14 text-center"
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5 }}
         >
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+          <h2 className="mb-4 text-4xl font-bold md:text-5xl">
             <GradientText>Featured Projects</GradientText>
           </h2>
-          <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            Transforming ideas into powerful digital experiences. Here are some
-            of the impactful projects I&apos;ve contributed to.
+          <p className="mx-auto max-w-2xl text-base text-muted-foreground sm:text-lg">
+            Shipped App Store apps, full-stack SaaS ecosystems, WordPress
+            plugins serving millions, AI tools, and smart contracts.
           </p>
         </motion.div>
 
-        {/* Projects Grid */}
-        <BentoGrid className="max-w-7xl mx-auto">
-          {projects.map((project, index) => (
-            <motion.div
-              key={project.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              className={index === 0 || project.title === "Lord of Gyms" || project.title === "StakeDApp" || project.title === "PropChain" ? "md:col-span-2" : ""}
-            >
-              <a
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block h-full"
-              >
-                <BentoCard
-                  className="h-full group cursor-pointer"
-                  background={
-                    <div
-                      className={`absolute inset-0 bg-gradient-to-br ${project.gradient} opacity-50`}
-                    />
-                  }
+        {/* Flagship Mobile & Ecosystem Showcase */}
+        <div className="mx-auto mb-16 max-w-7xl space-y-6">
+          <LordOfGymsEcosystem onSelect={setSelectedProject} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <ExtraHelperEcosystem onSelect={setSelectedProject} />
+            <GymTrackSpotlight onSelect={setSelectedProject} />
+          </div>
+        </div>
+
+        {/* Filter Bar */}
+        <div className="mx-auto mb-10 max-w-7xl">
+          <div className="mb-4 flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <h3 className="text-2xl font-bold text-foreground">
+                Explore All Work
+              </h3>
+              <p className="text-sm text-muted-foreground">
+                Click any project card to inspect full architecture, highlights,
+                and links.
+              </p>
+            </div>
+            <span className="text-xs font-medium text-muted-foreground">
+              Showing {visibleProjects.length} of {projects.length} projects
+            </span>
+          </div>
+
+          <div
+            className="flex flex-wrap gap-2"
+            role="tablist"
+            aria-label="Filter projects by category"
+          >
+            {CATEGORY_TABS.map((tab) => {
+              const active = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={cn(
+                    "relative inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-colors sm:text-sm",
+                    active
+                      ? "border-transparent text-primary-foreground"
+                      : "border-border bg-card/70 text-foreground/80 hover:border-foreground/25 hover:text-foreground"
+                  )}
                 >
-                  <div className="flex flex-col h-full">
-                    {/* Icon with Brand Color */}
-                    <div
-                      className="mb-4 w-14 h-14 rounded-xl flex items-center justify-center"
-                      style={{
-                        backgroundColor: `${project.color}20`,
+                  {active && (
+                    <motion.span
+                      layoutId="projectFilterPill"
+                      transition={{
+                        type: "spring",
+                        stiffness: 400,
+                        damping: 32,
                       }}
-                    >
-                      <project.icon
-                        className="w-7 h-7"
-                        style={{ color: project.color }}
-                      />
-                    </div>
+                      className="absolute inset-0 rounded-full bg-gradient-to-r from-brand to-brand-2 shadow-sm"
+                    />
+                  )}
+                  <span className="relative z-10">{tab.label}</span>
+                  <span
+                    className={cn(
+                      "relative z-10 rounded-full px-1.5 py-0.5 text-[10px]",
+                      active
+                        ? "bg-white/20 text-primary-foreground"
+                        : "bg-muted text-muted-foreground"
+                    )}
+                  >
+                    {getTabCount(tab.id)}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
-                    {/* Title */}
-                    <div className="flex items-center gap-2 mb-2">
-                      <h3 className="text-2xl font-bold text-foreground group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-brand group-hover:to-brand-2 transition-all">
-                        {project.title}
-                      </h3>
-                      {project.badge && (
-                        <Badge className="bg-primary/15 text-primary border-primary/30 text-xs px-2 py-0.5">
-                          {project.badge}
-                        </Badge>
-                      )}
-                    </div>
+        {/* Filtered Projects Grid */}
+        <motion.div
+          layout
+          className={cn(
+            "mx-auto grid max-w-7xl gap-5",
+            activeTab === "mobile"
+              ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4"
+              : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
+          )}
+        >
+          <AnimatePresence mode="popLayout">
+            {visibleProjects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+                onSelect={setSelectedProject}
+              />
+            ))}
+          </AnimatePresence>
+        </motion.div>
 
-                    {/* Description */}
-                    <p className="text-foreground/80 mb-3 font-medium text-base">
-                      {project.description}
-                    </p>
-
-                    {/* Long Description */}
-                    <p className="text-sm text-muted-foreground mb-4 line-clamp-3 leading-relaxed">
-                      {project.longDescription}
-                    </p>
-
-                    {/* Tags */}
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.tags.map((tag) => (
-                        <Badge
-                          key={tag}
-                          variant="outline"
-                          className="border-foreground/20 text-foreground/80 hover:bg-foreground/10 text-xs"
-                        >
-                          {tag}
-                        </Badge>
-                      ))}
-                    </div>
-
-                    {/* Link */}
-                    <div className="mt-auto inline-flex items-center gap-2 text-sm font-medium text-primary group-hover:text-primary/80 transition-colors">
-                      <span>Visit Project</span>
-                      <ExternalLink className="w-4 h-4 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                    </div>
-                  </div>
-                </BentoCard>
-              </a>
-            </motion.div>
-          ))}
-        </BentoGrid>
-
-        {/* Additional Stats or CTA */}
+        {/* CTA */}
         <motion.div
           className="mt-16 text-center"
           initial={{ opacity: 0 }}
           whileInView={{ opacity: 1 }}
           viewport={{ once: true }}
-          transition={{ duration: 0.5, delay: 0.4 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
         >
-          <p className="text-muted-foreground mb-6">
+          <p className="mb-6 text-muted-foreground">
             Interested in collaborating on the next big thing?
           </p>
           <a
             href="#contact"
-            className="inline-flex items-center gap-2 px-8 py-3 bg-gradient-to-r from-brand to-brand-2 hover:brightness-110 text-primary-foreground font-semibold rounded-full transition-all hover:scale-105"
+            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-brand to-brand-2 px-8 py-3 font-semibold text-primary-foreground transition-all hover:scale-105 hover:brightness-110"
           >
             Let&apos;s Work Together
           </a>
         </motion.div>
       </div>
+
+      {/* Rich Project Detail Modal */}
+      <ProjectModal
+        project={selectedProject}
+        onClose={() => setSelectedProject(null)}
+        onSelectProject={setSelectedProject}
+      />
     </section>
   );
 }

@@ -50,16 +50,16 @@ I am a passionate Software Developer with a knack for crafting intuitive and hig
 
 ### AI Publish, Remote
 **Senior Software Engineer**
-*Jan 2026 - PRESENT*
+*Jan 2026 - Dec 2026*
 
-- Lead developer of MultiStepForms, a WordPress form and conversational-flow plugin. Own the full cycle: architecture, build, testing, releases and tester support.
+- Lead developer of MultiStepForms, a WordPress form and conversational-flow plugin. Owned the full cycle: architecture, build, testing, releases and tester support.
 - Designed and shipped Multi-Step Form mode alongside the conversational builder: step validation, branching, review step, save and resume, popup mode, and Stripe/PayPal payment steps. Delivered with 483 passing tests plus 12 ready-made templates.
 - Built Google Sheets integration without Google's CASA security review, using Apps Script Web App and Service Account modes. Also added a self-hosted "Connect with Google" OAuth option.
 - Cut front-end weight for GTmetrix and Lighthouse: form script from ~117 KB to ~26 KB gzipped and CSS from 47 KB to 19 KB, using lazy loading, code splitting and non-blocking styles.
 - Fixed data-integrity bugs, including multi-input steps saving only one answer, long forms losing answers to rate limits, and webhooks re-firing when stepping back.
 - Added cache-aware publishing for WP Rocket, LiteSpeed, Cloudflare and more, so form edits reach visitors immediately.
 - Shipped a steady release cadence (v2.1 to v2.4): spam protection (reCAPTCHA v3, honeypot), 7 new input blocks, retention controls, a redesigned settings UI and AI blocks (OpenAI, Claude, Mistral).
-- Working with the team on Google Console verification to lift OAuth user limits.
+- Worked with the team on Google Console verification to lift OAuth user limits.
 
 ---
 

@@ -146,7 +146,11 @@
   }
   body {
     @apply bg-background text-foreground;
-    cursor: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    body {
+      cursor: none;
+    }
   }
 }
 
